@@ -33,11 +33,46 @@ def render(days):
     parts.append(f'<text x="20" y="160" fill="#8b949e" font-size="12">{active} active days | refreshed {datetime.now(timezone.utc).date()} UTC</text></svg>')
     return '\n'.join(parts)
 
+
+def render_streaks(days, stamp):
+    ordered = sorted(days)
+    active = sum(days[d] > 0 for d in ordered)
+    longest = run = 0
+    previous = None
+    for day in ordered:
+        if days[day] > 0:
+            run = run + 1 if previous is not None and day - previous == timedelta(days=1) else 1
+            longest = max(longest, run)
+        else:
+            run = 0
+        previous = day
+    end = len(ordered) - 1
+    # An unfinished UTC day does not break yesterday's streak.
+    if ordered[end] == stamp and not days[ordered[end]]:
+        end -= 1
+    current = 0
+    for i in range(end, -1, -1):
+        if not days[ordered[i]]:
+            break
+        if i < end and ordered[i+1] - ordered[i] != timedelta(days=1):
+            break
+        current += 1
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="900" height="170" viewBox="0 0 900 170" role="img" aria-label="Public GitHub activity streaks" font-family="monospace"><rect x=".5" y=".5" width="899" height="169" rx="14" fill="#0d1117" stroke="#30363d"/><text x="22" y="28" font-size="13" fill="#7ee787">$ git activity --streaks</text><path d="M300 44V130M600 44V130" stroke="#30363d"/><g text-anchor="middle"><g fill="#f0f6fc" font-size="34" font-weight="bold"><text x="150" y="91">{current}</text><text x="450" y="91">{longest}</text><text x="750" y="91">{active}</text></g><g fill="#a5d6ff" font-size="13"><text x="150" y="118">CURRENT STREAK / DAYS</text><text x="450" y="118">LONGEST STREAK / DAYS</text><text x="750" y="118">ACTIVE DAYS / PERIOD</text></g></g><text x="22" y="153" font-size="11" fill="#8b949e">Public calendar period only · refreshed {stamp} UTC</text></svg>'''
+
+def write_svg(name, content):
+    path = ROOT / name
+    tmp = path.with_suffix('.tmp')
+    tmp.write_text(content, encoding='utf-8')
+    tmp.replace(path)
+
+
 def main():
     if not re.fullmatch(r'[A-Za-z0-9-]{1,39}', USER): raise ValueError('Invalid username')
     req=Request(f'https://github.com/users/{USER}/contributions',headers={'User-Agent':'GitHub-profile-calendar/1.0'})
     with urlopen(req,timeout=30) as response: html=response.read().decode('utf-8')
-    output=render(read_days(html))
-    path=ROOT/'contrib-heatmap.svg'; tmp=path.with_suffix('.tmp'); tmp.write_text(output,encoding='utf-8'); tmp.replace(path)
+    days = read_days(html)
+    stamp = datetime.now(timezone.utc).date()
+    write_svg('contrib-heatmap.svg', render(days))
+    write_svg('assets/streaks.svg', render_streaks(days, stamp))
 
 if __name__=='__main__': main()
