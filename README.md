@@ -1,16 +1,15 @@
-## Hi there 👋
+<div align="center">
 
-<!--
-**yashika-1406/yashika-1406** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+# yashika-1406
 
-Here are some ideas to get you started:
+<img src="./avi-ascii.svg" width="430" alt="Animated ASCII portrait" />
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+<img src="./info-card.svg" width="650" alt="Terminal profile information" />
+
+<img src="./contrib-heatmap.svg" width="740" alt="Public GitHub contribution activity" />
+
+[Explore my repositories](https://github.com/yashika-1406?tab=repositories)
+
+<sub>Inspired by <a href="https://github.com/mithun50/ascii-profile-kit">ascii-profile-kit</a> · Custom portrait and original SVG implementation.</sub>
+
+</div>
